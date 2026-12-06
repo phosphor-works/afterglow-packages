@@ -106,6 +106,21 @@ class Index(unittest.TestCase):
                                                                       'permissions': []}})})
         self.assertTrue(any('has the id tool' in p for p in problems), problems)
 
+    def test_a_short_dependency_names_a_library_of_the_index(self):
+        lib_source, lib_commit, lib_tree = self.repo('fmt', '0.3.0', {'kind': 'library'})
+        source, commit, tree = self.repo('tool', '1.0.0', {'dependencies': {'fmt': '^0.3'}})
+        tool = self.entry(source, {'1.0.0': {'commit': commit, 'tree': tree, 'permissions': []}})
+        fmt = self.entry(lib_source, {'0.3.0': {'commit': lib_commit, 'tree': lib_tree, 'permissions': []}},
+                         kind='library')
+        self.assertEqual(self.check({'tool': tool, 'fmt': fmt}), [])
+        problems = self.check({'tool': tool})
+        self.assertTrue(any('tool 1.0.0: the dependency fmt is not a library of this index' in p
+                            for p in problems), problems)
+        other_source, other_commit, other_tree = self.repo('fmt2', '0.3.0')
+        problems = self.check({'tool': tool, 'fmt': self.entry(
+            other_source, {'0.3.0': {'commit': other_commit, 'tree': other_tree, 'permissions': []}})})
+        self.assertTrue(any('the dependency fmt is not a library of this index' in p for p in problems), problems)
+
     def test_the_permissions_of_the_manifest_match(self):
         source, commit, tree = self.repo('tool', '1.0.0', {'permissions': {'process': 'Runs git.',
                                                                           'files.read': 'Reads a file.'}})

@@ -365,8 +365,9 @@ def render(index):
     return json.dumps(index, indent=2, ensure_ascii=False, sort_keys=True) + '\n'
 
 
-def verify_version(package_id, entry, version):
-    """Fetches one version as the installer does, and checks it against its pin."""
+def verify_version(package_id, entry, version, entries):
+    """Fetches one version as the installer does, and checks it against its pin. ENTRIES is the whole index, which
+    resolves a dependency in the short form."""
     where = f'{package_id} {version}'
     pin = entry['versions'][version]
     kind, url = parse_source(entry['source'])
@@ -408,6 +409,11 @@ def verify_version(package_id, entry, version):
     if declared != pin['permissions']:
         raise Problem(f'{where}: the manifest declares the permissions {declared}, and the entry has '
                       f'{pin["permissions"]}')
+    for dep, value in (manifest.get('dependencies') or {}).items():
+        # The short form resolves through this index only, to a library.
+        if isinstance(value, str) and entries.get(dep, {}).get('kind', 'package') != 'library':
+            raise Problem(f'{where}: the dependency {dep} is not a library of this index. Add the library to the '
+                          'index, or name its source in the manifest')
 
 
 def base_entries(base):
@@ -459,7 +465,7 @@ def check(entries, base, verify_all, allow_local):
             if not verify_all and version in known:
                 continue
             try:
-                verify_version(package_id, entry, version)
+                verify_version(package_id, entry, version, entries)
             except Problem as error:
                 problems.append(str(error))
             except (OSError, ValueError, tarfile.TarError, zipfile.BadZipFile) as error:

@@ -76,6 +76,8 @@ The CI of each pull request runs `python3 -I tools/index.py check --base origin/
 - A source that is not reachable, or a tag `vX.Y.Z` that does not point to the pinned commit.
 - Files that do not hash to the pinned tree, as `afterglow pkg add` fetches them.
 - A manifest whose version, kind or permissions differ from the entry.
+- A dependency in the short form (`"fmt": "^0.3"`) that does not name a library of this index. Afterglow resolves
+  the short form through the index that gave the package.
 - A package that holds code other than Luau and GLSL, an executable file, or a native or WASM binary.
 - Two entries with one source.
 - A reviewed pin that changed, or a source that changed. A removal of an entry or a version is allowed: it delists

@@ -141,8 +141,9 @@ def check_dependency(dep, value, own_id):
     if dep == own_id:
         return 'a package cannot depend on itself'
     if isinstance(value, str):
-        return (f'dependency {dep} names no source. Only a package index resolves that form, '
-                'and Afterglow has none yet')
+        # The short form: a version range of a library of the package index that gave the package.
+        why = range_error(value or '*')
+        return f'dependency {dep}: {why}' if why else None
     if not isinstance(value, dict):
         return f'dependency {dep} must be a version range or an object'
     if ('path' in value) == ('source' in value):

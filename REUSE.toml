@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: CC0-1.0
+#
+# Licenses for files that cannot carry an SPDX header: the entries, the
+# generated index and the configuration.
+
+version = 1
+
+[[annotations]]
+path = ["packages/*.json", "index.json", ".claude/settings.json", ".gitignore"]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "CC0-1.0"
